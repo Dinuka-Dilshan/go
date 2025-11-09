@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"strings"
+	"time"
 )
 
 type Problem struct {
@@ -51,18 +52,34 @@ func main() {
 
 	reader := bufio.NewReader(os.Stdin)
 
+	timer := time.NewTimer(time.Second * 5)
+
+problemloop:
 	for _, problem := range questions {
-		fmt.Println(problem.question, " ?")
+		ansChan := make(chan string)
+		go func() {
+			fmt.Println(problem.question, " ?")
 
-		answer, err := reader.ReadString('\n')
+			answer, err := reader.ReadString('\n')
 
-		if err != nil {
-			log.Fatal("error reading input")
+			if err != nil {
+				log.Fatal("error reading input")
+			}
+
+			ansChan <- answer
+
+		}()
+
+		select {
+		case <-timer.C:
+			fmt.Println("timeout")
+			break problemloop
+		case ans := <-ansChan:
+			if strings.TrimSpace(ans) == problem.answer {
+				correct++
+			}
 		}
 
-		if strings.TrimSpace(answer) == problem.answer {
-			correct++
-		}
 	}
 
 	fmt.Printf("Your score is %v/%v", correct, len(questions))
