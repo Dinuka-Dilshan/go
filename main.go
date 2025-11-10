@@ -1,24 +1,28 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
+	"hello_world/fetch"
+	"log"
 )
 
-type Person struct {
-	Name string `json:"name"`
-	Age  int    `json:"age"`
+type ToDo struct {
+	UserId    int    `json:"userId"`
+	Id        int    `json:"id"`
+	Title     string `json:"title"`
+	Completed bool   `json:"completed"`
 }
 
-type Request struct {
-	People []Person `json:"people"`
-}
+type Response = []ToDo
 
 func main() {
-	res, err := json.Marshal(Request{People: []Person{{Name: "dinuka", Age: 27}}})
+
+	res, err := fetch.Get[Response]("https://jsonplaceholder.typicode.com/todos")
+
 	if err != nil {
-		fmt.Print(err)
+		log.Fatal(err)
 	}
-	fmt.Print(string(res))
+
+	fmt.Print(len(*res))
 
 }
