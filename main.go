@@ -1,28 +1,37 @@
 package main
 
 import (
-	"fmt"
-	"hello_world/fetch"
+	"encoding/json"
 	"log"
+	"net/http"
+	"time"
 )
 
-type ToDo struct {
-	UserId    int    `json:"userId"`
-	Id        int    `json:"id"`
-	Title     string `json:"title"`
-	Completed bool   `json:"completed"`
-}
+type Handler struct{}
 
-type Response = []ToDo
-
-func main() {
-
-	res, err := fetch.Get[Response]("https://jsonplaceholder.typicode.com/todos")
+func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	res, err := json.Marshal(struct {
+		Name string `json:"name"`
+	}{Name: "dinuka"})
 
 	if err != nil {
 		log.Fatal(err)
 	}
+	w.Write(res)
+}
 
-	fmt.Print(len(*res))
+func main() {
+	server := http.Server{
+		Addr:        ":3001",
+		Handler:     Handler{},
+		IdleTimeout: time.Minute,
+	}
+
+	err := server.ListenAndServe()
+	if err != nil {
+		if err != http.ErrServerClosed {
+			panic(err)
+		}
+	}
 
 }
